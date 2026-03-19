@@ -1,0 +1,1246 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Joaco's Content Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #07090F;
+  --bg2: #0C0F18;
+  --card: #10141E;
+  --card-hover: #161C2A;
+  --border: rgba(255,255,255,0.06);
+  --border-hi: rgba(255,255,255,0.13);
+  --orange: #FF5C1A;
+  --orange-glow: rgba(255,92,26,0.18);
+  --cyan: #00CCFF;
+  --cyan-dim: rgba(0,204,255,0.1);
+  --pink: #FF2D78;
+  --pink-dim: rgba(255,45,120,0.1);
+  --green: #00E87A;
+  --green-dim: rgba(0,232,122,0.1);
+  --yellow: #FFD600;
+  --text: #EFEFEF;
+  --text-b: #A0A8B8;
+  --text-muted: #454E60;
+  --r: 12px;
+  --r-sm: 7px;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: 14px; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: radial-gradient(circle, rgba(255,255,255,0.025) 1px, transparent 1px);
+  background-size: 26px 26px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ─── HEADER ─── */
+.header {
+  position: sticky; top: 0; z-index: 100;
+  background: rgba(7,9,15,0.9);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border-bottom: 1px solid var(--border);
+  padding: 0 28px;
+}
+.header-top {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 16px 0 12px;
+}
+.logo {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 1.75rem; letter-spacing: 0.1em; line-height: 1;
+}
+.logo em { color: var(--orange); font-style: normal; }
+.header-actions { display: flex; gap: 8px; align-items: center; }
+.btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 8px 15px; border-radius: var(--r-sm);
+  border: 1px solid var(--border-hi); background: transparent;
+  color: var(--text-b); font-family: 'DM Sans', sans-serif;
+  font-size: 0.8rem; font-weight: 500; cursor: pointer;
+  transition: all 0.15s; letter-spacing: 0.02em;
+}
+.btn:hover { border-color: rgba(255,255,255,0.22); color: var(--text); background: rgba(255,255,255,0.04); }
+.btn-primary { background: var(--orange); border-color: var(--orange); color: #fff; font-weight: 600; }
+.btn-primary:hover { background: #FF7240; border-color: #FF7240; color: #fff; }
+.btn-danger { background: rgba(255,60,60,0.07); border-color: rgba(255,60,60,0.15); color: rgba(255,100,100,0.8); }
+.btn-danger:hover { background: rgba(255,60,60,0.15); border-color: rgba(255,60,60,0.3); color: rgb(255,110,110); }
+
+/* ─── WEEK NAV ─── */
+.week-nav {
+  display: flex; align-items: center; gap: 14px;
+  padding: 10px 0 14px; border-top: 1px solid var(--border);
+}
+.week-arrow {
+  background: none; border: 1px solid var(--border); color: var(--text-b);
+  width: 28px; height: 28px; border-radius: 6px; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.15s; font-size: 0.9rem; flex-shrink: 0;
+}
+.week-arrow:hover { border-color: var(--orange); color: var(--orange); }
+.week-label-wrap { position: relative; }
+.week-label {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 1.05rem; letter-spacing: 0.08em;
+  cursor: pointer; user-select: none;
+  transition: color 0.15s;
+  display: flex; align-items: center; gap: 6px;
+}
+.week-label:hover { color: var(--orange); }
+.week-label svg { width: 10px; height: 10px; opacity: 0.5; }
+.week-stats {
+  margin-left: auto; display: flex; gap: 20px; align-items: center;
+}
+.week-stat { display: flex; flex-direction: column; align-items: flex-end; gap: 1px; }
+.week-stat-num { font-family: 'DM Mono', monospace; font-size: 0.92rem; font-weight: 500; }
+.week-stat-label { font-size: 0.62rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.1em; }
+
+/* ─── WEEK PICKER ─── */
+.week-picker {
+  position: absolute; top: calc(100% + 8px); left: 0;
+  background: var(--card); border: 1px solid var(--border-hi);
+  border-radius: var(--r); padding: 6px;
+  min-width: 260px; z-index: 300; display: none;
+  box-shadow: 0 24px 60px rgba(0,0,0,0.6);
+  max-height: 320px; overflow-y: auto;
+  scrollbar-width: thin; scrollbar-color: var(--border) transparent;
+}
+.week-picker.open { display: block; }
+.wpi {
+  padding: 7px 12px; border-radius: 6px; cursor: pointer;
+  transition: background 0.1s; display: flex;
+  align-items: center; justify-content: space-between;
+}
+.wpi:hover { background: rgba(255,255,255,0.04); }
+.wpi.current { background: var(--orange-glow); color: var(--orange); }
+.wpi-label { font-size: 0.8rem; }
+.wpi-count { font-family: 'DM Mono', monospace; font-size: 0.68rem; color: var(--text-muted); }
+
+/* ─── FILTERS ─── */
+.filters {
+  display: flex; gap: 6px; padding: 14px 28px;
+  position: relative; z-index: 1; overflow-x: auto;
+}
+.filter-tab {
+  padding: 5px 13px; border-radius: 20px;
+  border: 1px solid var(--border); background: transparent;
+  color: var(--text-muted); font-family: 'DM Sans', sans-serif;
+  font-size: 0.77rem; font-weight: 500; cursor: pointer;
+  transition: all 0.15s; white-space: nowrap;
+  display: flex; align-items: center; gap: 5px;
+}
+.filter-tab:hover { color: var(--text-b); border-color: var(--border-hi); }
+.filter-tab.active { color: var(--text); border-color: rgba(255,255,255,0.2); background: rgba(255,255,255,0.06); }
+.filter-tab.type-carrusel.active { border-color: var(--cyan); color: var(--cyan); background: var(--cyan-dim); }
+.filter-tab.type-reel.active { border-color: var(--pink); color: var(--pink); background: var(--pink-dim); }
+.filter-tab.type-remotion.active { border-color: var(--green); color: var(--green); background: var(--green-dim); }
+.filter-tab.type-story.active { border-color: var(--orange); color: var(--orange); background: var(--orange-glow); }
+.fcnt { font-family: 'DM Mono', monospace; font-size: 0.68rem; opacity: 0.6; }
+
+/* ─── MAIN ─── */
+.main { position: relative; z-index: 1; padding: 0 28px 100px; }
+.content-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 14px;
+}
+
+/* ─── CARD ─── */
+.card {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: var(--r); overflow: hidden;
+  cursor: pointer; transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+  position: relative;
+}
+.card:hover { transform: translateY(-3px); border-color: var(--border-hi); box-shadow: 0 10px 32px rgba(0,0,0,0.45); }
+.card.type-carrusel:hover { border-color: rgba(0,204,255,0.35); box-shadow: 0 10px 32px rgba(0,204,255,0.06); }
+.card.type-reel:hover     { border-color: rgba(255,45,120,0.35); box-shadow: 0 10px 32px rgba(255,45,120,0.06); }
+.card.type-remotion:hover { border-color: rgba(0,232,122,0.35); box-shadow: 0 10px 32px rgba(0,232,122,0.06); }
+.card.type-story:hover    { border-color: rgba(255,92,26,0.35);  box-shadow: 0 10px 32px rgba(255,92,26,0.06); }
+
+.card-thumb {
+  width: 100%; aspect-ratio: 1/1;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--bg2); overflow: hidden; position: relative;
+}
+.card-thumb img { width: 100%; height: 100%; object-fit: cover; }
+.thumb-ph {
+  width: 100%; height: 100%;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 7px; position: relative; overflow: hidden;
+}
+.thumb-ph::before {
+  content: ''; position: absolute; inset: 0; opacity: 0.07;
+}
+.type-carrusel .thumb-ph::before {
+  background: repeating-linear-gradient(90deg, transparent, transparent 33%, rgba(0,204,255,1) 33%, rgba(0,204,255,1) 34%),
+              repeating-linear-gradient(0deg, transparent, transparent 33%, rgba(0,204,255,1) 33%, rgba(0,204,255,1) 34%);
+  background-size: 33.3% 33.3%;
+}
+.type-reel .thumb-ph::before {
+  background: radial-gradient(ellipse at 30% 30%, rgba(255,45,120,0.4) 0%, transparent 60%);
+}
+.type-remotion .thumb-ph::before {
+  background: repeating-linear-gradient(0deg, transparent, transparent 18px, rgba(0,232,122,1) 18px, rgba(0,232,122,1) 19px);
+}
+.type-story .thumb-ph::before {
+  background: linear-gradient(180deg, rgba(255,92,26,0.3) 0%, transparent 60%);
+}
+.thumb-icon { font-size: 2rem; position: relative; z-index: 1; }
+.thumb-lbl {
+  font-family: 'Bebas Neue', sans-serif; font-size: 0.82rem;
+  letter-spacing: 0.14em; position: relative; z-index: 1;
+}
+.type-carrusel .thumb-lbl { color: var(--cyan); }
+.type-reel .thumb-lbl     { color: var(--pink); }
+.type-remotion .thumb-lbl { color: var(--green); }
+.type-story .thumb-lbl    { color: var(--orange); }
+
+.cbadge {
+  position: absolute; top: 9px; left: 9px;
+  padding: 3px 8px; border-radius: 4px;
+  font-size: 0.62rem; font-weight: 700;
+  letter-spacing: 0.08em; text-transform: uppercase; z-index: 2;
+}
+.type-carrusel .cbadge { background: rgba(0,204,255,0.12); color: var(--cyan); border: 1px solid rgba(0,204,255,0.22); }
+.type-reel .cbadge     { background: rgba(255,45,120,0.12); color: var(--pink); border: 1px solid rgba(255,45,120,0.22); }
+.type-remotion .cbadge { background: rgba(0,232,122,0.12); color: var(--green); border: 1px solid rgba(0,232,122,0.22); }
+.type-story .cbadge    { background: rgba(255,92,26,0.12);  color: var(--orange); border: 1px solid rgba(255,92,26,0.22); }
+
+.sbadge {
+  position: absolute; top: 9px; right: 9px;
+  padding: 3px 8px; border-radius: 4px;
+  font-size: 0.6rem; font-weight: 600;
+  letter-spacing: 0.06em; text-transform: uppercase; z-index: 2;
+}
+.status-draft     { background: rgba(255,255,255,0.06); color: var(--text-muted); }
+.status-scheduled { background: rgba(255,214,0,0.09); color: var(--yellow); border: 1px solid rgba(255,214,0,0.18); }
+.status-published { background: rgba(0,232,122,0.09); color: var(--green); border: 1px solid rgba(0,232,122,0.18); }
+
+.card-body { padding: 13px; }
+.card-title {
+  font-size: 0.88rem; font-weight: 600; line-height: 1.35; color: var(--text);
+  margin-bottom: 5px;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.card-meta {
+  display: flex; align-items: center; gap: 7px;
+  font-size: 0.7rem; color: var(--text-muted); font-family: 'DM Mono', monospace;
+  overflow: hidden;
+}
+.cmeta-dot { width: 2px; height: 2px; border-radius: 50%; background: var(--text-muted); opacity: 0.35; flex-shrink: 0; }
+.cmeta-hook { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 1; }
+.card-metrics {
+  display: flex; gap: 8px; margin-top: 9px; padding-top: 9px;
+  border-top: 1px solid var(--border); flex-wrap: wrap;
+}
+.mm { display: flex; align-items: center; gap: 3px; font-family: 'DM Mono', monospace; font-size: 0.7rem; color: var(--text-b); }
+.eng-bar { margin-top: 7px; height: 3px; background: var(--border); border-radius: 2px; overflow: hidden; }
+.eng-fill { height: 100%; border-radius: 2px; background: var(--orange); transition: width 0.6s ease; }
+.eng-row { display: flex; justify-content: space-between; margin-top: 4px; }
+.eng-label { font-size: 0.58rem; color: var(--text-muted); font-family: 'DM Mono', monospace; }
+.eng-val { font-size: 0.65rem; color: var(--orange); font-family: 'DM Mono', monospace; font-weight: 500; }
+.no-metrics {
+  margin-top: 9px; padding: 7px; border-radius: 6px;
+  background: rgba(255,255,255,0.02); border: 1px dashed var(--border);
+  font-size: 0.68rem; color: var(--text-muted); text-align: center;
+}
+
+/* ─── EMPTY STATE ─── */
+.empty-state {
+  grid-column: 1/-1; display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  padding: 90px 20px; gap: 14px; text-align: center;
+}
+.empty-icon { font-size: 3rem; opacity: 0.2; }
+.empty-title { font-family: 'Bebas Neue', sans-serif; font-size: 1.3rem; letter-spacing: 0.06em; color: var(--text-muted); }
+.empty-sub { font-size: 0.8rem; color: var(--text-muted); max-width: 280px; line-height: 1.55; }
+
+/* ─── ANALYTICS ─── */
+.analytics-view { display: none; padding: 0 28px 100px; position: relative; z-index: 1; }
+.analytics-view.visible { display: block; }
+.analytics-header { padding: 24px 0 20px; display: flex; align-items: baseline; gap: 12px; }
+.analytics-title { font-family: 'Bebas Neue', sans-serif; font-size: 1.55rem; letter-spacing: 0.1em; }
+.analytics-sub { font-size: 0.75rem; color: var(--text-muted); }
+.stat-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 16px; }
+.stat-box { background: var(--card); border: 1px solid var(--border); border-radius: var(--r); padding: 16px; text-align: center; }
+.stat-box-num { font-family: 'Bebas Neue', sans-serif; font-size: 1.8rem; letter-spacing: 0.04em; line-height: 1; }
+.stat-box-label { font-size: 0.6rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.1em; margin-top: 4px; }
+.analytics-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.an-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--r); padding: 20px; }
+.an-card-title {
+  font-size: 0.62rem; font-weight: 600; letter-spacing: 0.1em;
+  text-transform: uppercase; color: var(--text-muted); margin-bottom: 16px;
+  display: flex; align-items: center; gap: 6px;
+}
+.an-card-title::before { content: ''; width: 3px; height: 12px; border-radius: 2px; background: var(--orange); flex-shrink: 0; }
+.top-list { display: flex; flex-direction: column; gap: 10px; }
+.top-item { display: flex; gap: 10px; align-items: center; }
+.top-rank { font-family: 'Bebas Neue', sans-serif; font-size: 1.15rem; color: var(--text-muted); width: 22px; flex-shrink: 0; }
+.top-rank-1 { color: var(--yellow); }
+.top-rank-2 { color: #C0C0C0; }
+.top-rank-3 { color: #CD7F32; }
+.top-info { flex: 1; overflow: hidden; }
+.top-title { font-size: 0.8rem; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.top-meta { font-size: 0.65rem; color: var(--text-muted); font-family: 'DM Mono', monospace; margin-top: 2px; }
+.top-eng { font-family: 'DM Mono', monospace; font-size: 0.82rem; font-weight: 500; color: var(--orange); flex-shrink: 0; }
+.bar-chart { display: flex; flex-direction: column; gap: 9px; }
+.bar-item { display: flex; align-items: center; gap: 9px; }
+.bar-label { font-size: 0.7rem; color: var(--text-b); width: 72px; flex-shrink: 0; text-align: right; }
+.bar-track { flex: 1; height: 7px; background: var(--bg); border-radius: 4px; overflow: hidden; }
+.bar-fill { height: 100%; border-radius: 4px; transition: width 0.8s ease; background: var(--orange); }
+.bf-cyan { background: var(--cyan); }
+.bf-pink { background: var(--pink); }
+.bf-green { background: var(--green); }
+.bf-orange { background: var(--orange); }
+.bar-value { font-family: 'DM Mono', monospace; font-size: 0.68rem; color: var(--text-muted); width: 38px; flex-shrink: 0; }
+.no-data-msg { font-size: 0.78rem; color: var(--text-muted); line-height: 1.5; padding: 8px 0; }
+
+/* ─── MODAL ─── */
+.modal-overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.72);
+  backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px);
+  z-index: 1000; display: flex; align-items: center; justify-content: center;
+  padding: 20px; opacity: 0; pointer-events: none; transition: opacity 0.2s;
+}
+.modal-overlay.open { opacity: 1; pointer-events: all; }
+.modal {
+  background: var(--card); border: 1px solid var(--border-hi);
+  border-radius: 16px; width: 100%; max-width: 560px;
+  max-height: 90vh; overflow-y: auto;
+  transform: translateY(18px); transition: transform 0.25s;
+  scrollbar-width: thin; scrollbar-color: var(--border) transparent;
+}
+.modal-overlay.open .modal { transform: translateY(0); }
+.modal-header {
+  padding: 20px 24px 0; display: flex;
+  align-items: center; justify-content: space-between;
+  position: sticky; top: 0; background: var(--card);
+  padding-top: 20px; padding-bottom: 16px; z-index: 2;
+  border-bottom: 1px solid var(--border);
+}
+.modal-title { font-family: 'Bebas Neue', sans-serif; font-size: 1.25rem; letter-spacing: 0.08em; }
+.modal-close { background: none; border: none; color: var(--text-muted); cursor: pointer; font-size: 1.1rem; padding: 4px; transition: color 0.15s; line-height: 1; }
+.modal-close:hover { color: var(--text); }
+.modal-body { padding: 20px 24px; }
+.form-group { margin-bottom: 14px; }
+.form-label { display: block; font-size: 0.68rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 6px; }
+.form-input, .form-select, .form-textarea {
+  width: 100%; background: var(--bg); border: 1px solid var(--border);
+  border-radius: var(--r-sm); color: var(--text);
+  font-family: 'DM Sans', sans-serif; font-size: 0.87rem;
+  padding: 9px 12px; outline: none; transition: border-color 0.15s;
+  appearance: none; -webkit-appearance: none;
+}
+.form-input:focus, .form-select:focus, .form-textarea:focus { border-color: var(--orange); }
+.form-textarea { resize: vertical; min-height: 76px; line-height: 1.5; }
+.form-select {
+  cursor: pointer;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='11' height='7' viewBox='0 0 11 7'%3E%3Cpath d='M1 1l4.5 4.5L10 1' stroke='%23454E60' stroke-width='1.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 11px center;
+  padding-right: 30px;
+}
+.form-select option { background: #10141E; color: var(--text); }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 11px; }
+.section-divider {
+  font-family: 'Bebas Neue', sans-serif; font-size: 0.95rem;
+  letter-spacing: 0.1em; color: var(--text-b);
+  margin: 20px 0 14px; display: flex; align-items: center; gap: 10px;
+}
+.section-divider::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+.metrics-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; margin-bottom: 12px; }
+.mi-wrap { position: relative; }
+.mi-icon {
+  position: absolute; left: 10px; top: 50%;
+  transform: translateY(-50%); font-size: 0.82rem; line-height: 1; pointer-events: none;
+}
+.mi-wrap .form-input { padding-left: 30px; font-family: 'DM Mono', monospace; }
+.eng-display {
+  background: var(--bg); border: 1px solid var(--border);
+  border-radius: var(--r-sm); padding: 11px 14px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.eng-display-label { font-size: 0.68rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.1em; font-weight: 600; }
+.eng-display-val { font-family: 'Bebas Neue', sans-serif; font-size: 1.35rem; letter-spacing: 0.04em; color: var(--orange); }
+
+/* Thumb upload */
+.thumb-upload-area {
+  border: 1px dashed var(--border-hi); border-radius: var(--r-sm);
+  padding: 14px; cursor: pointer; transition: border-color 0.15s;
+  text-align: center; background: var(--bg);
+}
+.thumb-upload-area:hover { border-color: var(--orange); }
+.thumb-preview { position: relative; display: none; }
+.thumb-preview img { max-width: 100%; max-height: 160px; border-radius: 6px; object-fit: contain; }
+.thumb-remove {
+  position: absolute; top: 6px; right: 6px;
+  background: rgba(0,0,0,0.7); border: 1px solid var(--border-hi);
+  color: var(--text); padding: 3px 8px; border-radius: 4px;
+  cursor: pointer; font-size: 0.7rem; font-family: 'DM Sans', sans-serif;
+}
+.thumb-placeholder-text { font-size: 0.78rem; color: var(--text-muted); }
+
+.modal-actions {
+  display: flex; gap: 8px; padding: 16px 24px 20px;
+  justify-content: space-between; border-top: 1px solid var(--border);
+  position: sticky; bottom: 0; background: var(--card); z-index: 2;
+}
+.modal-actions-right { display: flex; gap: 8px; margin-left: auto; }
+
+/* ─── FAB ─── */
+.fab {
+  position: fixed; bottom: 28px; right: 28px;
+  width: 52px; height: 52px; border-radius: 50%;
+  background: var(--orange); color: white; border: none;
+  font-size: 1.6rem; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 4px 22px rgba(255,92,26,0.45); transition: transform 0.2s, box-shadow 0.2s;
+  z-index: 50;
+}
+.fab:hover { transform: scale(1.1); box-shadow: 0 6px 30px rgba(255,92,26,0.6); }
+
+/* ─── TOAST ─── */
+.toast {
+  position: fixed; bottom: 94px; right: 28px;
+  background: var(--card); border: 1px solid var(--border-hi);
+  border-radius: 8px; padding: 10px 16px; font-size: 0.8rem; color: var(--text);
+  z-index: 9999; transform: translateX(calc(100% + 36px));
+  transition: transform 0.3s ease; box-shadow: 0 8px 28px rgba(0,0,0,0.45);
+  max-width: 240px;
+}
+.toast.show { transform: translateX(0); }
+
+/* ─── SCROLLBAR ─── */
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border-hi); border-radius: 3px; }
+
+/* ─── RESPONSIVE ─── */
+@media (max-width: 600px) {
+  .header { padding: 0 16px; }
+  .filters { padding: 12px 16px; }
+  .main, .analytics-view { padding: 0 16px 100px; }
+  .content-grid { grid-template-columns: 1fr 1fr; gap: 9px; }
+  .analytics-grid { grid-template-columns: 1fr; }
+  .stat-row { grid-template-columns: repeat(2, 1fr); }
+  .week-stats { display: none; }
+  .form-row { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════ HEADER ═══════════════════ -->
+<header class="header">
+  <div class="header-top">
+    <div class="logo">JOACO'S <em>CONTENT</em></div>
+    <div class="header-actions">
+      <button class="btn" id="btnSync" title="Exportar / Importar datos">⇅ Sync</button>
+      <button class="btn" id="btnAnalytics">⚡ Analytics</button>
+      <button class="btn btn-primary" id="btnAddTop">+ Nuevo</button>
+    </div>
+  </div>
+  <div class="week-nav">
+    <button class="week-arrow" id="prevWeek">←</button>
+    <div class="week-label-wrap">
+      <div class="week-label" id="weekLabel">
+        <span id="weekLabelText">…</span>
+        <svg viewBox="0 0 10 6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1 1l4 4 4-4"/></svg>
+      </div>
+      <div class="week-picker" id="weekPicker"></div>
+    </div>
+    <button class="week-arrow" id="nextWeek">→</button>
+    <div class="week-stats" id="weekStats"></div>
+  </div>
+</header>
+
+<!-- ═══════════════════ FILTERS ═══════════════════ -->
+<div class="filters" id="filterBar">
+  <button class="filter-tab active" data-f="all">Todos <span class="fcnt" id="cnt-all"></span></button>
+  <button class="filter-tab type-carrusel" data-f="carrusel">◫ Carrusel <span class="fcnt" id="cnt-carrusel"></span></button>
+  <button class="filter-tab type-reel" data-f="reel">▷ Reel <span class="fcnt" id="cnt-reel"></span></button>
+  <button class="filter-tab type-remotion" data-f="remotion">✦ Remotion <span class="fcnt" id="cnt-remotion"></span></button>
+  <button class="filter-tab type-story" data-f="story">◻ Story <span class="fcnt" id="cnt-story"></span></button>
+</div>
+
+<!-- ═══════════════════ CONTENT GRID ═══════════════════ -->
+<main class="main" id="mainView">
+  <div class="content-grid" id="contentGrid"></div>
+</main>
+
+<!-- ═══════════════════ ANALYTICS ═══════════════════ -->
+<div class="analytics-view" id="analyticsView">
+  <div class="analytics-header">
+    <div class="analytics-title">ANALYTICS</div>
+    <div class="analytics-sub">Performance de todo el contenido</div>
+  </div>
+  <div class="stat-row" id="globalStats"></div>
+  <div class="analytics-grid" id="analyticsGrid"></div>
+</div>
+
+<!-- FAB -->
+<button class="fab" id="fabAdd" title="Nuevo contenido">+</button>
+
+<!-- ═══════════════════ MODAL ═══════════════════ -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal" id="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="modalTitle">NUEVO CONTENIDO</div>
+      <button class="modal-close" id="modalClose">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="fId">
+
+      <div class="form-group">
+        <label class="form-label">Título *</label>
+        <input type="text" class="form-input" id="fTitle" placeholder="Ej: 5 herramientas de IA que explotaron esta semana">
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Tipo</label>
+          <select class="form-select" id="fType">
+            <option value="carrusel">◫ Carrusel</option>
+            <option value="reel">▷ Reel</option>
+            <option value="remotion">✦ Remotion</option>
+            <option value="story">◻ Story</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Estado</label>
+          <select class="form-select" id="fStatus">
+            <option value="draft">Borrador</option>
+            <option value="scheduled">Programado</option>
+            <option value="published">Publicado</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Fecha de publicación</label>
+          <input type="date" class="form-input" id="fDate">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Hook / Primer frase</label>
+          <input type="text" class="form-input" id="fHook" placeholder="La frase de apertura…">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Idea central / Descripción</label>
+        <textarea class="form-textarea" id="fDesc" placeholder="¿De qué trata? ¿Cuál es el ángulo? ¿Quién es el target?"></textarea>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Notas / Aprendizajes</label>
+        <textarea class="form-textarea" id="fNotes" placeholder="Notas de producción, qué funcionó, qué cambiaría…"></textarea>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Thumbnail / Imagen de referencia</label>
+        <div class="thumb-upload-area" id="thumbArea">
+          <input type="file" id="thumbFile" accept="image/*" style="display:none">
+          <div class="thumb-preview" id="thumbPreview">
+            <img id="thumbImg" src="" alt="">
+            <button type="button" class="thumb-remove" id="thumbRemove">✕ Quitar</button>
+          </div>
+          <div class="thumb-placeholder-text" id="thumbPH">📷 Clic para subir imagen (opcional)</div>
+        </div>
+      </div>
+
+      <div class="section-divider">MÉTRICAS · 1 semana después</div>
+
+      <div class="metrics-grid">
+        <div class="mi-wrap"><span class="mi-icon">👁</span><input type="number" class="form-input" id="mViews" placeholder="Views" min="0"></div>
+        <div class="mi-wrap"><span class="mi-icon">❤️</span><input type="number" class="form-input" id="mLikes" placeholder="Likes" min="0"></div>
+        <div class="mi-wrap"><span class="mi-icon">💬</span><input type="number" class="form-input" id="mComments" placeholder="Comentarios" min="0"></div>
+        <div class="mi-wrap"><span class="mi-icon">↗️</span><input type="number" class="form-input" id="mShares" placeholder="Compartidos" min="0"></div>
+        <div class="mi-wrap"><span class="mi-icon">🔖</span><input type="number" class="form-input" id="mSaves" placeholder="Guardados" min="0"></div>
+        <div class="mi-wrap"><span class="mi-icon">📅</span><input type="date" class="form-input" id="mDate" style="padding-left:30px;" title="Fecha en que registraste las métricas"></div>
+      </div>
+
+      <div class="eng-display">
+        <span class="eng-display-label">Tasa de Engagement</span>
+        <span class="eng-display-val" id="engVal">—</span>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-danger" id="btnDelete" style="display:none;">Eliminar</button>
+      <div class="modal-actions-right">
+        <button class="btn" id="btnCancel">Cancelar</button>
+        <button class="btn btn-primary" id="btnSave">Guardar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════ SYNC MODAL ═══════════════════ -->
+<div class="modal-overlay" id="syncOverlay">
+  <div class="modal" style="max-width:400px;">
+    <div class="modal-header">
+      <div class="modal-title">⇅ SYNC DE DATOS</div>
+      <button class="modal-close" id="syncClose">✕</button>
+    </div>
+    <div class="modal-body">
+      <p style="font-size:0.82rem;color:var(--text-b);line-height:1.6;margin-bottom:20px;">
+        Los datos viven en el browser de cada dispositivo. Para pasarlos de uno a otro:
+        <br><br>
+        <strong style="color:var(--text)">1.</strong> Exportá en el dispositivo de origen
+        <br>
+        <strong style="color:var(--text)">2.</strong> Mandá el <code style="font-family:'DM Mono',monospace;background:rgba(255,255,255,0.07);padding:1px 6px;border-radius:3px;">.json</code> por WhatsApp o mail
+        <br>
+        <strong style="color:var(--text)">3.</strong> Abrí el hub en el otro dispositivo e importá
+      </p>
+
+      <div style="display:flex;flex-direction:column;gap:9px;">
+        <button class="btn btn-primary" id="doExport" style="justify-content:center;padding:13px;font-size:0.85rem;">
+          ↓ &nbsp;Exportar datos (descargar JSON)
+        </button>
+        <button class="btn" id="doImportBtn" style="justify-content:center;padding:13px;font-size:0.85rem;">
+          ↑ &nbsp;Importar datos (cargar JSON)
+        </button>
+        <input type="file" id="importFile" accept=".json,application/json" style="display:none">
+      </div>
+
+      <div style="margin-top:16px;padding:12px 14px;background:var(--bg);border-radius:8px;border:1px solid var(--border);">
+        <div style="font-size:0.62rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:5px;font-weight:600;">Acceso desde el celu</div>
+        <div style="font-size:0.77rem;color:var(--text-b);line-height:1.6;">
+          Subí el archivo <code style="font-family:'DM Mono',monospace;background:rgba(255,255,255,0.07);padding:1px 6px;border-radius:3px;">content-hub.html</code> a
+          <a href="https://app.netlify.com/drop" target="_blank" style="color:var(--cyan);text-decoration:none;font-weight:600;">netlify.com/drop</a>
+          (drag &amp; drop, gratis, sin cuenta). Te da una URL pública para abrir desde cualquier dispositivo.
+          Después usás este botón de Sync para mantener los datos al día.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ═══════════════════════════════════════════════════
+//  DATA LAYER
+// ═══════════════════════════════════════════════════
+const STORE = 'joaco_content_v2';
+
+function load() {
+  try { return JSON.parse(localStorage.getItem(STORE)) || { weeks: {} }; }
+  catch { return { weeks: {} }; }
+}
+function save(data) { localStorage.setItem(STORE, JSON.stringify(data)); }
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2,6); }
+
+// ═══════════════════════════════════════════════════
+//  WEEK UTILITIES
+// ═══════════════════════════════════════════════════
+function pad(n) { return String(n).padStart(2,'0'); }
+function toLocal(d) { return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`; }
+
+function weekMonday(d) {
+  const dt = new Date(d);
+  const day = dt.getDay() || 7;
+  dt.setDate(dt.getDate() - day + 1);
+  return toLocal(dt);
+}
+function addWeeks(key, n) {
+  const d = new Date(key + 'T12:00:00');
+  d.setDate(d.getDate() + n * 7);
+  return toLocal(d);
+}
+function currentWeekKey() { return weekMonday(new Date()); }
+
+const MONTHS = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+
+function weekInfo(key) {
+  const mon = new Date(key + 'T12:00:00');
+  const sun = new Date(mon); sun.setDate(mon.getDate() + 6);
+  const sameM = mon.getMonth() === sun.getMonth();
+  const range = sameM
+    ? `${mon.getDate()} — ${sun.getDate()} ${MONTHS[sun.getMonth()]} ${sun.getFullYear()}`
+    : `${mon.getDate()} ${MONTHS[mon.getMonth()]} — ${sun.getDate()} ${MONTHS[sun.getMonth()]} ${sun.getFullYear()}`;
+  // ISO week number
+  const thu = new Date(mon); thu.setDate(mon.getDate() + 3);
+  const yr = new Date(thu.getFullYear(), 0, 1);
+  const wn = Math.ceil((((thu - yr) / 86400000) + 1) / 7);
+  return { range, wn, mon, sun };
+}
+
+function fmtDate(str) {
+  if (!str) return '';
+  const d = new Date(str + 'T12:00:00');
+  return `${d.getDate()} ${MONTHS[d.getMonth()]}`;
+}
+
+// ═══════════════════════════════════════════════════
+//  STATE
+// ═══════════════════════════════════════════════════
+const S = {
+  data: load(),
+  week: currentWeekKey(),
+  filter: 'all',
+  analytics: false,
+  thumb: null, // current thumbnail being edited (base64)
+};
+
+// ═══════════════════════════════════════════════════
+//  HELPERS
+// ═══════════════════════════════════════════════════
+function fmtNum(n) {
+  if (!n || isNaN(n)) return '0';
+  if (n >= 1e6) return (n/1e6).toFixed(1)+'M';
+  if (n >= 1e3) return (n/1e3).toFixed(1)+'K';
+  return String(n);
+}
+function calcEng(m) {
+  if (!m || !m.views) return null;
+  const i = (m.likes||0)+(m.comments||0)+(m.shares||0)+(m.saves||0);
+  return ((i / m.views) * 100).toFixed(2);
+}
+function typeMeta(t) {
+  return {
+    carrusel: { label: 'Carrusel', icon: '◫' },
+    reel:     { label: 'Reel',     icon: '▷' },
+    remotion: { label: 'Remotion', icon: '✦' },
+    story:    { label: 'Story',    icon: '◻' },
+  }[t] || { label: t, icon: '○' };
+}
+function statusMeta(s) {
+  return { draft:'Borrador', scheduled:'Programado', published:'Publicado' }[s] || s;
+}
+function weekContent() {
+  return S.data.weeks[S.week]?.content || [];
+}
+function filtered() {
+  const c = weekContent();
+  return S.filter === 'all' ? c : c.filter(i => i.type === S.filter);
+}
+
+// ═══════════════════════════════════════════════════
+//  RENDER
+// ═══════════════════════════════════════════════════
+function render() {
+  renderHeader();
+  renderCounts();
+  renderGrid();
+  if (S.analytics) renderAnalytics();
+}
+
+function renderHeader() {
+  const { range, wn } = weekInfo(S.week);
+  document.getElementById('weekLabelText').textContent = `SEM ${wn} · ${range}`;
+
+  const items = weekContent();
+  const published = items.filter(i => i.status === 'published').length;
+  const totalViews = items.reduce((s,i) => s+(i.metrics?.views||0), 0);
+
+  document.getElementById('weekStats').innerHTML = `
+    <div class="week-stat">
+      <span class="week-stat-num">${items.length}</span>
+      <span class="week-stat-label">piezas</span>
+    </div>
+    <div class="week-stat">
+      <span class="week-stat-num">${published}</span>
+      <span class="week-stat-label">publicadas</span>
+    </div>
+    ${totalViews > 0 ? `<div class="week-stat">
+      <span class="week-stat-num">${fmtNum(totalViews)}</span>
+      <span class="week-stat-label">views</span>
+    </div>` : ''}
+  `;
+}
+
+function renderCounts() {
+  const items = weekContent();
+  document.getElementById('cnt-all').textContent = items.length || '';
+  ['carrusel','reel','remotion','story'].forEach(t => {
+    const n = items.filter(i => i.type === t).length;
+    document.getElementById(`cnt-${t}`).textContent = n || '';
+  });
+}
+
+function cardHTML(item) {
+  const { label, icon } = typeMeta(item.type);
+  const eng = calcEng(item.metrics);
+  const hasM = item.metrics && item.metrics.views > 0;
+  const engPct = eng ? Math.min(parseFloat(eng) / 10 * 100, 100) : 0;
+
+  const thumb = item.thumbnail
+    ? `<img src="${item.thumbnail}" alt="${item.title}">`
+    : `<div class="thumb-ph type-${item.type}">
+         <div class="thumb-icon">${icon}</div>
+         <div class="thumb-lbl">${label.toUpperCase()}</div>
+       </div>`;
+
+  const metrics = hasM
+    ? `<div class="card-metrics">
+         <div class="mm">👁 ${fmtNum(item.metrics.views)}</div>
+         <div class="mm">❤️ ${fmtNum(item.metrics.likes)}</div>
+         <div class="mm">💬 ${fmtNum(item.metrics.comments)}</div>
+         <div class="mm">🔖 ${fmtNum(item.metrics.saves)}</div>
+       </div>
+       <div class="eng-bar"><div class="eng-fill" style="width:${engPct}%"></div></div>
+       <div class="eng-row">
+         <span class="eng-label">engagement</span>
+         <span class="eng-val">${eng}%</span>
+       </div>`
+    : `<div class="no-metrics">📊 Sin métricas aún</div>`;
+
+  return `
+    <div class="card type-${item.type}" data-id="${item.id}">
+      <div class="card-thumb">
+        ${thumb}
+        <div class="cbadge">${label}</div>
+        <div class="sbadge status-${item.status}">${statusMeta(item.status)}</div>
+      </div>
+      <div class="card-body">
+        <div class="card-title">${item.title || 'Sin título'}</div>
+        <div class="card-meta">
+          ${item.date ? `<span>${fmtDate(item.date)}</span>` : ''}
+          ${item.date && item.hook ? `<span class="cmeta-dot"></span>` : ''}
+          ${item.hook ? `<span class="cmeta-hook">${item.hook}</span>` : ''}
+        </div>
+        ${metrics}
+      </div>
+    </div>`;
+}
+
+function renderGrid() {
+  const items = filtered();
+  const grid = document.getElementById('contentGrid');
+
+  if (items.length === 0) {
+    const msg = S.filter === 'all' ? 'Semana vacía' : `No hay ${typeMeta(S.filter).label}s esta semana`;
+    grid.innerHTML = `
+      <div class="empty-state">
+        <div class="empty-icon">🗂</div>
+        <div class="empty-title">${msg}</div>
+        <div class="empty-sub">Presioná el botón <strong>+</strong> para agregar contenido a esta semana.</div>
+      </div>`;
+    return;
+  }
+
+  grid.innerHTML = items.map(cardHTML).join('');
+  grid.querySelectorAll('.card').forEach(card => {
+    card.addEventListener('click', () => openEdit(card.dataset.id));
+  });
+}
+
+// ═══════════════════════════════════════════════════
+//  ANALYTICS
+// ═══════════════════════════════════════════════════
+function renderAnalytics() {
+  const all = Object.values(S.data.weeks).flatMap(w => w.content || []);
+  const wm  = all.filter(i => i.metrics?.views > 0);
+
+  // Global stats
+  const tViews = all.reduce((s,i) => s+(i.metrics?.views||0), 0);
+  const tLikes = all.reduce((s,i) => s+(i.metrics?.likes||0), 0);
+  const tSaves = all.reduce((s,i) => s+(i.metrics?.saves||0), 0);
+  const avgEng = wm.length
+    ? (wm.reduce((s,i) => s+parseFloat(calcEng(i.metrics)||0), 0) / wm.length).toFixed(2)
+    : '—';
+
+  document.getElementById('globalStats').innerHTML = `
+    <div class="stat-box"><div class="stat-box-num">${all.length}</div><div class="stat-box-label">Piezas totales</div></div>
+    <div class="stat-box"><div class="stat-box-num">${fmtNum(tViews)}</div><div class="stat-box-label">Views totales</div></div>
+    <div class="stat-box"><div class="stat-box-num">${fmtNum(tLikes)}</div><div class="stat-box-label">Likes totales</div></div>
+    <div class="stat-box"><div class="stat-box-num">${avgEng}%</div><div class="stat-box-label">Eng. promedio</div></div>
+  `;
+
+  // Top 5
+  const top5 = [...wm].sort((a,b) => parseFloat(calcEng(b.metrics)) - parseFloat(calcEng(a.metrics))).slice(0,5);
+  const rankCls = ['top-rank-1','top-rank-2','top-rank-3','',''];
+  const topHTML = top5.length
+    ? top5.map((item, i) => `
+        <div class="top-item">
+          <div class="top-rank ${rankCls[i]}">${i+1}</div>
+          <div class="top-info">
+            <div class="top-title">${item.title}</div>
+            <div class="top-meta">${typeMeta(item.type).label} · ${fmtDate(item.date)}</div>
+          </div>
+          <div class="top-eng">${calcEng(item.metrics)}%</div>
+        </div>`).join('')
+    : `<div class="no-data-msg">Cargá métricas a tu contenido para ver el ranking de los mejores performers.</div>`;
+
+  // By type
+  const types = ['carrusel','reel','remotion','story'];
+  const tColors = { carrusel:'bf-cyan', reel:'bf-pink', remotion:'bf-green', story:'bf-orange' };
+  const typeStats = types.map(t => {
+    const ti = wm.filter(i => i.type === t);
+    const avg = ti.length ? ti.reduce((s,i) => s+parseFloat(calcEng(i.metrics)||0), 0) / ti.length : 0;
+    return { t, avg, count: all.filter(i => i.type === t).length };
+  });
+  const maxTA = Math.max(...typeStats.map(x => x.avg), 0.01);
+  const typeHTML = typeStats.map(x => `
+    <div class="bar-item">
+      <div class="bar-label">${typeMeta(x.t).label}</div>
+      <div class="bar-track"><div class="bar-fill ${tColors[x.t]}" style="width:${x.avg/maxTA*100}%"></div></div>
+      <div class="bar-value">${x.avg > 0 ? x.avg.toFixed(1)+'%' : `<span style="color:var(--text-muted)">—</span>`}</div>
+    </div>`).join('');
+
+  // Weekly trend (last 10 weeks with content)
+  const trendWeeks = Object.keys(S.data.weeks).sort().slice(-10)
+    .map(k => {
+      const items = S.data.weeks[k].content || [];
+      const wm2 = items.filter(i => i.metrics?.views > 0);
+      const avgE = wm2.length ? wm2.reduce((s,i) => s+parseFloat(calcEng(i.metrics)||0), 0) / wm2.length : 0;
+      return { k, wn: weekInfo(k).wn, avgE, count: items.length };
+    }).filter(w => w.count > 0);
+
+  const maxWE = Math.max(...trendWeeks.map(w => w.avgE), 0.01);
+  const trendHTML = trendWeeks.length >= 2
+    ? trendWeeks.map(w => `
+        <div class="bar-item">
+          <div class="bar-label" style="font-size:0.65rem">Sem ${w.wn}</div>
+          <div class="bar-track"><div class="bar-fill bf-orange" style="width:${w.avgE/maxWE*100}%"></div></div>
+          <div class="bar-value">${w.avgE > 0 ? w.avgE.toFixed(1)+'%' : '<span style="color:var(--text-muted)">—</span>'}</div>
+        </div>`).join('')
+    : `<div class="no-data-msg">Necesitás métricas en al menos 2 semanas para ver la tendencia.</div>`;
+
+  document.getElementById('analyticsGrid').innerHTML = `
+    <div class="an-card" style="grid-column:1/-1">
+      <div class="an-card-title">TOP PERFORMERS · por engagement rate</div>
+      <div class="top-list">${topHTML}</div>
+    </div>
+    <div class="an-card">
+      <div class="an-card-title">Engagement promedio por tipo</div>
+      <div class="bar-chart">${typeHTML}</div>
+    </div>
+    <div class="an-card">
+      <div class="an-card-title">Tendencia semanal · eng. promedio</div>
+      <div class="bar-chart">${trendHTML}</div>
+    </div>
+  `;
+}
+
+// ═══════════════════════════════════════════════════
+//  WEEK PICKER
+// ═══════════════════════════════════════════════════
+function openWeekPicker() {
+  const picker = document.getElementById('weekPicker');
+  const today = currentWeekKey();
+  const weeks = [];
+  for (let i = -10; i <= 4; i++) {
+    const k = addWeeks(today, i);
+    const { range, wn } = weekInfo(k);
+    const count = S.data.weeks[k]?.content?.length || 0;
+    weeks.push({ k, range, wn, count });
+  }
+  picker.innerHTML = weeks.map(w => `
+    <div class="wpi ${w.k === S.week ? 'current' : ''}" data-k="${w.k}">
+      <span class="wpi-label">Sem ${w.wn} · ${w.range}</span>
+      <span class="wpi-count">${w.count || ''}</span>
+    </div>`).join('');
+  picker.querySelectorAll('.wpi').forEach(el => {
+    el.addEventListener('click', e => {
+      e.stopPropagation();
+      S.week = el.dataset.k;
+      picker.classList.remove('open');
+      render();
+    });
+  });
+  picker.classList.add('open');
+  const cur = picker.querySelector('.current');
+  if (cur) setTimeout(() => cur.scrollIntoView({ block: 'center' }), 10);
+}
+
+// ═══════════════════════════════════════════════════
+//  MODAL
+// ═══════════════════════════════════════════════════
+function setThumb(b64) {
+  S.thumb = b64;
+  document.getElementById('thumbImg').src = b64 || '';
+  document.getElementById('thumbPreview').style.display = b64 ? '' : 'none';
+  document.getElementById('thumbPH').style.display = b64 ? 'none' : '';
+}
+
+function openAdd() {
+  document.getElementById('fId').value = '';
+  document.getElementById('modalTitle').textContent = 'NUEVO CONTENIDO';
+  document.getElementById('fTitle').value = '';
+  document.getElementById('fType').value = 'carrusel';
+  document.getElementById('fStatus').value = 'draft';
+  document.getElementById('fDate').value = toLocal(new Date());
+  document.getElementById('fHook').value = '';
+  document.getElementById('fDesc').value = '';
+  document.getElementById('fNotes').value = '';
+  document.getElementById('mViews').value = '';
+  document.getElementById('mLikes').value = '';
+  document.getElementById('mComments').value = '';
+  document.getElementById('mShares').value = '';
+  document.getElementById('mSaves').value = '';
+  document.getElementById('mDate').value = '';
+  document.getElementById('engVal').textContent = '—';
+  document.getElementById('btnDelete').style.display = 'none';
+  document.getElementById('thumbFile').value = '';
+  setThumb(null);
+  document.getElementById('modalOverlay').classList.add('open');
+  setTimeout(() => document.getElementById('fTitle').focus(), 80);
+}
+
+function openEdit(id) {
+  const item = weekContent().find(i => i.id === id);
+  if (!item) return;
+
+  document.getElementById('fId').value = id;
+  document.getElementById('modalTitle').textContent = 'EDITAR CONTENIDO';
+  document.getElementById('fTitle').value = item.title || '';
+  document.getElementById('fType').value = item.type || 'carrusel';
+  document.getElementById('fStatus').value = item.status || 'draft';
+  document.getElementById('fDate').value = item.date || '';
+  document.getElementById('fHook').value = item.hook || '';
+  document.getElementById('fDesc').value = item.description || '';
+  document.getElementById('fNotes').value = item.notes || '';
+
+  const m = item.metrics || {};
+  document.getElementById('mViews').value = m.views || '';
+  document.getElementById('mLikes').value = m.likes || '';
+  document.getElementById('mComments').value = m.comments || '';
+  document.getElementById('mShares').value = m.shares || '';
+  document.getElementById('mSaves').value = m.saves || '';
+  document.getElementById('mDate').value = m.date || '';
+
+  document.getElementById('thumbFile').value = '';
+  setThumb(item.thumbnail || null);
+  updateEng();
+  document.getElementById('btnDelete').style.display = 'inline-flex';
+  document.getElementById('modalOverlay').classList.add('open');
+}
+
+function closeModal() {
+  document.getElementById('modalOverlay').classList.remove('open');
+}
+
+function updateEng() {
+  const v = parseInt(document.getElementById('mViews').value) || 0;
+  const l = parseInt(document.getElementById('mLikes').value) || 0;
+  const c = parseInt(document.getElementById('mComments').value) || 0;
+  const sh = parseInt(document.getElementById('mShares').value) || 0;
+  const sa = parseInt(document.getElementById('mSaves').value) || 0;
+  document.getElementById('engVal').textContent = v > 0
+    ? ((l+c+sh+sa)/v*100).toFixed(2)+'%'
+    : '—';
+}
+
+function doSave() {
+  const title = document.getElementById('fTitle').value.trim();
+  if (!title) { toast('⚠ El título es obligatorio'); document.getElementById('fTitle').focus(); return; }
+
+  const id = document.getElementById('fId').value;
+  const item = {
+    id: id || uid(),
+    title,
+    type: document.getElementById('fType').value,
+    status: document.getElementById('fStatus').value,
+    date: document.getElementById('fDate').value,
+    hook: document.getElementById('fHook').value.trim(),
+    description: document.getElementById('fDesc').value.trim(),
+    notes: document.getElementById('fNotes').value.trim(),
+    thumbnail: S.thumb,
+    metrics: {
+      views:    parseInt(document.getElementById('mViews').value) || 0,
+      likes:    parseInt(document.getElementById('mLikes').value) || 0,
+      comments: parseInt(document.getElementById('mComments').value) || 0,
+      shares:   parseInt(document.getElementById('mShares').value) || 0,
+      saves:    parseInt(document.getElementById('mSaves').value) || 0,
+      date:     document.getElementById('mDate').value,
+    },
+    updatedAt: new Date().toISOString(),
+  };
+  if (!id) item.createdAt = item.updatedAt;
+
+  if (!S.data.weeks[S.week]) S.data.weeks[S.week] = { content: [] };
+  const content = S.data.weeks[S.week].content;
+
+  if (id) {
+    const idx = content.findIndex(i => i.id === id);
+    if (idx >= 0) content[idx] = item; else content.push(item);
+  } else {
+    content.push(item);
+  }
+
+  save(S.data);
+  closeModal();
+  render();
+  toast(id ? '✓ Contenido actualizado' : '✓ Contenido agregado');
+}
+
+function doDelete() {
+  const id = document.getElementById('fId').value;
+  if (!id || !confirm('¿Eliminar este contenido?')) return;
+
+  const content = S.data.weeks[S.week]?.content;
+  if (!content) return;
+  const idx = content.findIndex(i => i.id === id);
+  if (idx >= 0) content.splice(idx, 1);
+
+  save(S.data);
+  closeModal();
+  render();
+  toast('🗑 Eliminado');
+}
+
+// ═══════════════════════════════════════════════════
+//  TOAST
+// ═══════════════════════════════════════════════════
+let _toastTimer;
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(_toastTimer);
+  _toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+}
+
+// ═══════════════════════════════════════════════════
+//  EVENT LISTENERS
+// ═══════════════════════════════════════════════════
+// Add buttons
+document.getElementById('btnAddTop').addEventListener('click', openAdd);
+document.getElementById('fabAdd').addEventListener('click', openAdd);
+
+// Modal controls
+document.getElementById('modalClose').addEventListener('click', closeModal);
+document.getElementById('btnCancel').addEventListener('click', closeModal);
+document.getElementById('btnSave').addEventListener('click', doSave);
+document.getElementById('btnDelete').addEventListener('click', doDelete);
+document.getElementById('modalOverlay').addEventListener('click', e => {
+  if (e.target.id === 'modalOverlay') closeModal();
+});
+
+// Keyboard
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeModal();
+  if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') doSave();
+});
+
+// Engagement live update
+['mViews','mLikes','mComments','mShares','mSaves'].forEach(id => {
+  document.getElementById(id).addEventListener('input', updateEng);
+});
+
+// Thumbnail upload
+document.getElementById('thumbArea').addEventListener('click', () => {
+  if (!S.thumb) document.getElementById('thumbFile').click();
+});
+document.getElementById('thumbFile').addEventListener('change', e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => setThumb(ev.target.result);
+  reader.readAsDataURL(file);
+});
+document.getElementById('thumbRemove').addEventListener('click', e => {
+  e.stopPropagation();
+  setThumb(null);
+  document.getElementById('thumbFile').value = '';
+});
+
+// Filters
+document.querySelectorAll('.filter-tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
+    tab.classList.add('active');
+    S.filter = tab.dataset.f;
+    renderGrid();
+  });
+});
+
+// Week navigation
+document.getElementById('prevWeek').addEventListener('click', () => { S.week = addWeeks(S.week,-1); render(); });
+document.getElementById('nextWeek').addEventListener('click', () => { S.week = addWeeks(S.week, 1); render(); });
+document.getElementById('weekLabel').addEventListener('click', e => {
+  e.stopPropagation();
+  const picker = document.getElementById('weekPicker');
+  if (picker.classList.contains('open')) { picker.classList.remove('open'); }
+  else { openWeekPicker(); }
+});
+document.addEventListener('click', () => document.getElementById('weekPicker').classList.remove('open'));
+
+// Analytics toggle
+document.getElementById('btnAnalytics').addEventListener('click', () => {
+  S.analytics = !S.analytics;
+  document.getElementById('mainView').style.display = S.analytics ? 'none' : '';
+  document.getElementById('filterBar').style.display = S.analytics ? 'none' : '';
+  document.getElementById('fabAdd').style.display = S.analytics ? 'none' : '';
+  document.getElementById('analyticsView').classList.toggle('visible', S.analytics);
+  document.getElementById('btnAnalytics').textContent = S.analytics ? '← Contenido' : '⚡ Analytics';
+  if (S.analytics) renderAnalytics();
+});
+
+// ═══════════════════════════════════════════════════
+//  SYNC — EXPORT / IMPORT
+// ═══════════════════════════════════════════════════
+document.getElementById('btnSync').addEventListener('click', () => {
+  document.getElementById('syncOverlay').classList.add('open');
+});
+document.getElementById('syncClose').addEventListener('click', () => {
+  document.getElementById('syncOverlay').classList.remove('open');
+});
+document.getElementById('syncOverlay').addEventListener('click', e => {
+  if (e.target.id === 'syncOverlay') document.getElementById('syncOverlay').classList.remove('open');
+});
+
+document.getElementById('doExport').addEventListener('click', () => {
+  const data = JSON.stringify(S.data, null, 2);
+  const blob = new Blob([data], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `joaco-content-${toLocal(new Date())}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+  toast('✓ Datos exportados');
+});
+
+document.getElementById('doImportBtn').addEventListener('click', () => {
+  document.getElementById('importFile').click();
+});
+
+document.getElementById('importFile').addEventListener('change', e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    try {
+      const imported = JSON.parse(ev.target.result);
+      if (!imported.weeks) throw new Error('Formato inválido');
+      const total = Object.values(imported.weeks).reduce((s,w) => s+(w.content?.length||0), 0);
+      if (!confirm(`¿Reemplazar los datos actuales con los del archivo "${file.name}"?\n\n${total} piezas de contenido encontradas.\n\nEsto sobreescribirá el contenido de este dispositivo.`)) return;
+      S.data = imported;
+      save(S.data);
+      document.getElementById('syncOverlay').classList.remove('open');
+      render();
+      toast(`✓ ${total} piezas importadas`);
+    } catch {
+      alert('Archivo inválido. Usá un JSON exportado desde este hub.');
+    }
+    document.getElementById('importFile').value = '';
+  };
+  reader.readAsText(file);
+});
+
+// ═══════════════════════════════════════════════════
+//  INIT
+// ═══════════════════════════════════════════════════
+render();
+</script>
+</body>
+</html>
